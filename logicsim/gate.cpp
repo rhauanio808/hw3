@@ -88,3 +88,37 @@ Event* Or2Gate::update(uint64_t current_time)
 	}
   return e;
 }
+
+	// implementation for NOT logic:
+	// NOT constructor
+	NotGate::NotGate(Wire* in, Wire* out) : Gate(1, out) { // intialize Gate with 1 input and output wire
+    wireInput(0, in); // connect input wire
+	}
+
+	// update function for NOT gate
+	Event* NotGate::update(uint64_t current_time) {
+		
+		char in = m_inputs[0]->getState();
+		char state = 'X';
+		Event* e = NULL;
+
+		// Apply NOT truth table
+			if(in == '0') {
+				state = '1';
+			}
+			else if(in == '1') {
+				state = '0';
+			}
+			else { // in == 'X'
+				state = 'X';
+			}
+
+		// if output state changes -> create a new event
+		if(state != m_current_state){
+			m_current_state = state;
+			uint64_t next = current_time + m_delay;
+			e = new Event{next, m_output, state};
+		}
+
+		return e;
+	}

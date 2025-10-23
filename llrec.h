@@ -83,8 +83,25 @@ Node* llfilter(Node* head, Comp pred)
     //*********************************************
     // Provide your implementation below
     //*********************************************
+    // Base case: list is empty
+    if (head == NULL) {
+        return NULL;
+    }
 
-
+    // Recursive step: list not empty
+    Node* filter = llfilter(head->next, pred); // recursively filter the rest of the list
+    
+    // decide whether to keep or remove the current node
+    // remove the node
+    if (pred(head->val)) {
+        delete head; // deallocate the node
+        return filter; // skip the node
+    } 
+    // keep the node
+    else {
+        head->next = filter; // link the node to the filtered list
+        return head; // return the node as the new head
+    }
 }
 
 #endif

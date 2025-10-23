@@ -4,8 +4,7 @@
 #include <sstream>
 #include <fstream>
 
-//#include "../heap.h" //bring in your heap implementation
-#include "../heap.h"
+#include "../heap.h" //bring in your heap implementation
 #include "wire.h"
 #include "gate.h"
 #include "circuit.h"
@@ -110,6 +109,13 @@ bool Circuit::parse(const char* fname)
                     m_gates.push_back(new Or2Gate(m_wires[stoi(s_in1)], m_wires[stoi(s_in2)], m_wires[stoi(s_output)]));
                 }
                 //Add code here to support the NOT gate type
+                if(s_type == "NOT") {
+                    std::string s_in1;
+                    getline(ss, s_in1, ','); // get input wire
+                    std::string s_output;
+                    getline(ss, s_output, ','); // get output
+                    m_gates.push_back(new NotGate(m_wires[stoi(s_in1)], m_wires[stoi(s_output)]));
+                }
             }
         }
         if(line == "INJECT")

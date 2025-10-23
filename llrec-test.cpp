@@ -67,7 +67,12 @@ void dealloc(Node* head)
 //   function object struct declarations
 // -----------------------------------------------
 
-
+// returns true for odd numbers
+struct IsOdd {
+    bool operator()(int x) const {
+        return x % 2 != 0;
+    }
+};
 
 
 
@@ -86,10 +91,35 @@ int main(int argc, char* argv[])
     print(head);
 
     // Test out your linked list code
+    // test llpivot
+    Node* smaller = nullptr;
+    Node* larger = nullptr;
+    int pivot = 5;
 
+    cout << "\nTesting llpivot with pivot = " << pivot << endl;
+    llpivot(head, smaller, larger, pivot);
 
+    cout << "Smaller/equal list: ";
+    print(smaller);
+    cout << "Larger list: ";
+    print(larger);
+    cout << endl;
 
-    
+    // free memory
+    dealloc(smaller);
+    dealloc(larger);
+
+    // test llfilter
+    head = readList(argv[1]); 
+    cout << "Re-loaded list: ";
+    print(head);
+
+    cout << "\nFiltering out odd numbers (keep evens):" << endl;
+    Node* filtered = llfilter(head, IsOdd());
+    print(filtered);
+
+    // free memory
+    dealloc(filtered);
+
     return 0;
-
 }

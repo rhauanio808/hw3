@@ -6,7 +6,7 @@
 
 // Use inheritance from std::vector (choose public/private) as appropriate
 template <typename T>
-class Stack 
+class Stack : private std::vector<T> // inherit privately
 {
 public:
     Stack();
@@ -18,6 +18,54 @@ public:
     const T& top() const; // throws std::underflow_error if empty
     // Add other members only if necessary
 };
+
+    // member function implementations
+
+    // constructor
+    template <typename T>
+    Stack<T>::Stack() : std::vector<T>() { } // initialize vector
+
+    // destructor
+    template<typename T>
+    Stack<T>::~Stack() { }
+
+    // empty(): check if stack is empty
+    template <typename T>
+    bool Stack<T>::empty() const {
+        return std::vector<T>::empty();
+    }
+
+    // size(): return size of stack
+    template <typename T>
+    size_t Stack<T>::size() const {
+        return std::vector<T>::size();
+    }
+
+    // push(): add an element on top
+    template <typename T>
+    void Stack<T>::push(const T& item) {
+        std::vector<T>::push_back(item);
+    }
+
+    // pop(): remove top element 
+    template <typename T>
+    void Stack<T>::pop() {
+        // throw error if empty
+        if (std::vector<T>::empty()) {
+            throw std::underflow_error("pop(): stack empty");
+        }
+        std::vector<T>::pop_back();
+    }
+
+    // top(): return top element
+    template <typename T>
+    T const& Stack<T>::top() const {
+        // throw error if empty
+        if (std::vector<T>::empty()) {
+            throw std::underflow_error("top(): stack empty");
+        }
+        return std::vector<T>::back();
+    }
 
 
 #endif

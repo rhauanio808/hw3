@@ -2,6 +2,7 @@
 #define HEAP_H
 #include <functional>
 #include <stdexcept>
+#include <vector> // add container
 
 template <typename T, typename PComparator = std::less<T> >
 class Heap
@@ -60,15 +61,39 @@ public:
   size_t size() const;
 
 private:
-  /// Add whatever helper functions and data members you need below
+  // Add whatever helper functions and data members you need below
+  // data members
+    std::vector<T> element_;
+    int m_;                   
+    PComparator comp_;       
 
-
-
+    // helper functions
+    void trickleUp(size_t idx);
+    void trickleDown(size_t idx);
 
 };
 
 // Add implementation of member functions here
 
+  // constructor
+  template <typename T, typename PComparator>
+  Heap<T, PComparator>::Heap(int m, PComparator c) : element_(), m_(m), comp_(c) {
+    // throw error
+    if (m_ < 2) {
+      throw std::invalid_argument("m must be >= 2");
+    }
+  }
+
+  // destructor
+  template <typename T, typename PComparator>
+  Heap<T, PComparator>::~Heap() {}
+
+  // push(): add element to heap
+  template <typename T, typename PComparator>
+  void Heap<T, PComparator>::push(const T& item) {
+    element_.push_back(item);
+    trickleUp(element_.size() - 1);
+  }
 
 // We will start top() for you to handle the case of 
 // calling top on an empty heap
@@ -81,16 +106,12 @@ T const & Heap<T,PComparator>::top() const
     // ================================
     // throw the appropriate exception
     // ================================
-
-
+    throw std::underflow_error("top(): heap empty");
   }
   // If we get here we know the heap has at least 1 item
   // Add code to return the top element
-
-
-
+  return element_.front();
 }
-
 
 // We will start pop() for you to handle the case of 
 // calling top on an empty heap
@@ -101,15 +122,75 @@ void Heap<T,PComparator>::pop()
     // ================================
     // throw the appropriate exception
     // ================================
-
-
+    throw std::underflow_error("pop(): heap empty");
   }
+  
+  // swap first and last element
+  T temp = element_.front();
+  element_.front() = element_.back();
+  element_.back() = temp;
 
-
-
+  // remove last element
+  element_.pop_back();
+  if (!empty()) {
+    trickleDown(0);
+  }
 }
 
+  // empty(): check if empty
+  template <typename T, typename PComparator>
+  bool Heap<T, PComparator>::empty() const {
+    return element_.empty();
+  }
+
+  // size(): return size
+  template <typename T, typename PComparator>
+  size_t Heap<T, PComparator>::size() const {
+    return element_.size();
+  }
+
+  // helper functions
+    // restore heap property upward
+    template <typename T, typename PComparator>
+    void Heap<T, PComparator>::trickleUp(size_t idx) {
+      
+      if (idx == 0) return; // root
+
+      size_t parent = (idx - 1) / m_;
+
+      // swap and recurse
+      if (comp_(element_[idx], element_[parent])) {
+        T temp = element_[idx];
+        element_[idx] = element_[parent];
+        element_[parent] = temp;
+        trickleUp(parent);
+      }
+    }
+
+    // restore heap property downward
+    template <typename T, typename PComparator>
+    void Heap<T, PComparator>::trickleDown(size_t idx) {
+      
+      size_t parent = idx;
+
+      // check all up to m_ children
+      for (size_t k = 1; k <= (size_t)m_; ++k) {
+        size_t child = m_ * idx + k;
+        if (child < element_.size() && comp_(element_[child], element_[parent])) {
+          parent = child;
+        }
+      }
+
+      // swap and recurse
+      if (parent != idx) {
+        T temp = element_[idx];
+        element_[idx] = element_[parent];
+        element_[parent] = temp;
+
+        trickleDown(parent);
+      }
+    }
 
 
-#endif
+  #endif
 
